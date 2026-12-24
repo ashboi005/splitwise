@@ -45,7 +45,7 @@ GOOGLE_CLIENT_SECRET=
 `apps/web/.env`
 
 ```bash
-SERVER_URL=http://localhost:3000   # Where the web app finds the API. Compose overrides this
+SERVER_URL=http://localhost:3000   # Where the web app finds the API. Only for running without Docker
 ```
 
 For Google, create an OAuth client (type "Web application") and add this redirect URI:
@@ -53,19 +53,36 @@ For Google, create an OAuth client (type "Web application") and add this redirec
 
 ## Host it
 
-1. Fill in both `.env` files with your real address and database.
+Phones only allow installing and offline use over **https**, so the app needs a domain with a certificate.
+
+### Coolify
+
+1. Add the repository as a resource with the **Docker Compose** build pack and `/docker-compose.yml` as the file.
+2. Under **Environment Variables**, set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `DATABASE_URL`, plus the two Google ones if you use them. `BETTER_AUTH_URL` is the https address, without a slash at the end.
+3. Set the domain on the **web** service with its port: `https://split.example.com:3001`. The port tells Coolify where to send traffic; people still open the plain address. Leave the domain of `splitwise-server` empty.
+4. If Postgres also runs in Coolify, use its internal URL and turn on **Connect To Predefined Network** for this resource.
+
+### Any other machine
+
+1. Fill in `apps/server/.env` with your real address and database.
 2. `bun run docker:up`
-3. Point your reverse proxy at port 3001. That is the only port that needs to be reachable.
+3. Point your reverse proxy at port 3001.
 
-Phones only allow installing and offline use over **https**, so the proxy needs a certificate.
-
-Sign-in attempts are limited per visitor using `X-Forwarded-For`, so the proxy must set that header to the visitor's address and not pass on what the visitor sent. Caddy does this by default. For nginx:
+Sign-in attempts are limited per visitor using `X-Forwarded-For`, so the proxy must set that header to the visitor's address and not pass on what the visitor sent. Caddy and Coolify's proxy do this by default. For nginx:
 
 ```nginx
 proxy_set_header X-Forwarded-For $remote_addr;
 ```
 
 To use the bundled Postgres from inside Compose, run `bun run db:up` and set the host in `DATABASE_URL` to `db:5432` instead of `localhost:5434`.
+
+### Reset someone's password
+
+In a terminal on the `splitwise-server` container:
+
+```bash
+bun run src/reset-password.ts someone@example.com
+```
 
 ## How it works
 
