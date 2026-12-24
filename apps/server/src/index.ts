@@ -1,26 +1,16 @@
-import { cors } from "@elysiajs/cors";
-import { Elysia } from "elysia";
+import { fileURLToPath } from "node:url";
 
-import { ENV } from "./env.server";
-import { auth } from "./services";
+import { runMigrations } from "@splitwise/db/migrate";
 
-new Elysia()
-  .use(
-    cors({
-      origin: ENV.CORS_ORIGIN,
-      methods: ["GET", "POST", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization"],
-      credentials: true,
-    }),
-  )
-  .all("/api/auth/*", async (context) => {
-    const { request, status } = context;
-    if (["POST", "GET"].includes(request.method)) {
-      return auth.handler(request);
-    }
-    return status(405);
-  })
-  .get("/", () => "OK")
-  .listen(3000, () => {
-    console.log("Server is running on http://localhost:3000");
-  });
+import { createApp } from "./app";
+import { auth, db, google } from "./services";
+
+// Same relative path from src/ in development and dist/ in the Docker image.
+await runMigrations(
+  db,
+  fileURLToPath(new URL("../../../packages/db/src/migrations", import.meta.url)),
+);
+
+createApp({ db, auth, google }).listen(3000, () => {
+  console.log("Server is running on http://localhost:3000");
+});
