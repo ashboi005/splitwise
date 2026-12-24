@@ -31,7 +31,10 @@ beforeAll(async () => {
     db,
     fileURLToPath(new URL("../../../packages/db/src/migrations", import.meta.url)),
   );
-  const env = { BETTER_AUTH_URL: ORIGIN, BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret" };
+  const env = {
+    BETTER_AUTH_URL: ORIGIN,
+    BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret",
+  };
   const auth = createAuth(env, db, (user) => renameUserInGroups(db, user));
   app = createApp({ db, auth, google: false });
 });

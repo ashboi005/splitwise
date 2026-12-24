@@ -16,7 +16,8 @@ export function newInviteCode(): string {
   while (code.length < 8) {
     const byte = crypto.getRandomValues(new Uint8Array(1))[0]!;
     // Skip the uneven tail of the byte range so every character is equally likely.
-    if (byte < 256 - (256 % CODE_ALPHABET.length)) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+    if (byte < 256 - (256 % CODE_ALPHABET.length))
+      code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
   }
   return code;
 }
@@ -128,9 +129,10 @@ export async function loadGroup(db: Executor, groupId: string): Promise<Group | 
         comments: commentsByExpense.get(expense.id) ?? [],
       }),
     ),
-    activity: activity.map(
-      ({ groupId: _, at, ...entry }): Activity => ({ ...entry, at: at.toISOString() }),
-    ),
+    activity: activity.map(({ groupId: _, at, ...entry }): Activity => ({
+      ...entry,
+      at: at.toISOString(),
+    })),
   };
 }
 
