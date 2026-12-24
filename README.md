@@ -1,131 +1,85 @@
-# splitwise
+# Splitwise
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines Next.js, Elysia, and more.
+A self-hosted Splitwise for trips, flats and friends. Rupees only, installs on a phone, and works offline.
 
-## Features
+- Sign in with email or username, or with Google.
+- Groups you share with an invite link or code. No email server needed.
+- Add people by name before they have an account. When they join, they pick their name and take over its expenses.
+- Six ways to split: equally, exact amounts, percent, shares, equally plus extras, or item by item with tax and discount in proportion. One or several people can pay.
+- Simplify debts, per group: settles everyone with the fewest payments.
+- Settle up, comments, search, activity with undo, totals by category, CSV export.
 
-- **TypeScript** - For type safety and improved developer experience
-- **Next.js** - Full-stack React framework
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Elysia** - Type-safe, high-performance framework
-- **Bun** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **Authentication** - Better-Auth
-- **PWA** - Progressive Web App support
+## Run it locally
 
-## Getting Started
-
-First, install the dependencies:
+Needs [Bun](https://bun.sh) and Docker.
 
 ```bash
 bun install
+bun run db:up     # Postgres on localhost:5434
+bun run dev       # http://localhost:3001
 ```
 
-## Database Setup
+`bun install` does not create the `.env` files. If they are missing, see "Settings" below. Tables are created when the server starts.
 
-This project uses PostgreSQL with Drizzle ORM.
+| Command | What it does |
+| --- | --- |
+| `bun run test` | Unit tests, plus API tests against a throwaway database (needs `db:up`) |
+| `bun run check-types` | Type-checks every package |
+| `bun run db:generate` | Writes a migration after you change the schema |
+| `bun run reset-password <email>` | Prints a temporary password. This is the "forgot password" flow, since there is no email |
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
+The service worker only runs in production builds, so test offline use with `bun run docker:up`.
 
-3. Apply the schema to your database:
+## Settings
+
+`apps/server/.env`
 
 ```bash
-bun run db:push
+BETTER_AUTH_SECRET=      # 32+ random characters: openssl rand -base64 32
+BETTER_AUTH_URL=         # The address people open, e.g. https://split.example.com
+DATABASE_URL=            # postgresql://user:password@host:5432/dbname
+GOOGLE_CLIENT_ID=        # Optional. Leave both empty to hide the Google button
+GOOGLE_CLIENT_SECRET=
 ```
 
-Then, run the development server:
+`apps/web/.env`
 
 ```bash
-bun run dev
+SERVER_URL=http://localhost:3000   # Where the web app finds the API. Compose overrides this
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
+For Google, create an OAuth client (type "Web application") and add this redirect URI:
+`<BETTER_AUTH_URL>/api/auth/callback/google`
 
-## UI Customization
+## Host it
 
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
+1. Fill in both `.env` files with your real address and database.
+2. `bun run docker:up`
+3. Point your reverse proxy at port 3001. That is the only port that needs to be reachable.
 
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
+Phones only allow installing and offline use over **https**, so the proxy needs a certificate.
 
-### Add more shared components
+Sign-in attempts are limited per visitor using `X-Forwarded-For`, so the proxy must set that header to the visitor's address and not pass on what the visitor sent. Caddy does this by default. For nginx:
 
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
+```nginx
+proxy_set_header X-Forwarded-For $remote_addr;
 ```
 
-Import shared components like this:
+To use the bundled Postgres from inside Compose, run `bun run db:up` and set the host in `DATABASE_URL` to `db:5432` instead of `localhost:5434`.
 
-```tsx
-import { Button } from "@splitwise/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation. Run `bun run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-Bun's automatic env loading is disabled in `bunfig.toml`. The framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Deployment
-
-### Docker Compose
-
-- Target: web + server
-- Config: `docker-compose.yml` (app Dockerfiles live in `apps/*/Dockerfile`)
-- Build images: bun run docker:build
-- Start: bun run docker:up
-- Logs: bun run docker:logs
-- Stop: bun run docker:down
-
-Environment variables are read from each app's `.env` file (baked into web builds for public variables) and overridden in `docker-compose.yml` for container networking.
-
-For more details, see the guide on [Deploying with Docker Compose](https://www.better-t-stack.dev/docs/guides/docker).
-
-## Project Structure
+## How it works
 
 ```
-splitwise/
-├── apps/
-│   ├── web/         # Frontend application (Next.js)
-│   └── server/      # Backend API (Elysia)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── auth/        # Authentication configuration & logic
-│   └── db/          # Database schema & queries
+apps/web        Next.js. One static page, a small client router, and the offline store
+apps/server     Elysia. Auth, sync and invites
+packages/core   The rules: paise arithmetic, splits, balances, simplify, what is allowed
+packages/db     Drizzle schema and migrations
+packages/auth   Better Auth setup
+packages/ui     Shared components and colours
 ```
 
-## Available Scripts
+**Money** is always a whole number of paise. When an amount does not divide evenly, the leftover paise are handed out so the parts add up exactly, and who gets them varies between expenses.
 
-- `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
-- `bun run dev:server`: Start only the server
-- `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
-- `bun run db:generate`: Generate database client/types
-- `bun run db:migrate`: Run database migrations
-- `bun run db:studio`: Open database studio UI
-- `cd apps/web && bun run generate-pwa-assets`: Generate PWA assets
-- `bun run docker:build`: Build the Docker Compose images
-- `bun run docker:up`: Build and start the Docker Compose stack
-- `bun run docker:logs`: Tail logs from the Docker Compose stack
-- `bun run docker:down`: Stop the Docker Compose stack
+**Changes** (`Op` in `packages/core/src/model.ts`) are queued in IndexedDB and shown immediately. The app sends the queue when it can. The server applies each change once, under a lock on the group, using the same `applyOp` the client used. If two people edit the same expense, the last one to sync wins and both edits show in the activity list. A change that is no longer allowed, such as editing an expense someone deleted, is reported instead of dropped silently.
 
-## Better Auth Schema Generation
-
-After changing auth plugins or schema options, run `bun run auth:generate` from the project root. The script runs the Better Auth CLI through `varlock run` from the owning app directory, loading the auth instance from `src/services.ts`. Review the schema changes, then use your ORM's migration workflow to apply them.
+**Offline** works because every address serves the same page, so one cached copy opens any link. Joining a group, signing in and account changes need a connection.
