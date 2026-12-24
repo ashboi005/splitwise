@@ -6,90 +6,67 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Colours come from Indian banknotes: the violet of the 100 is the brand, the magenta of the
+ * 2000 is money you owe, and the note colours (10 to 2000) tell people apart in avatars.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #f3f3f9;
+  --foreground: #1f1b39;
+  --card: #ffffff;
+  --card-foreground: #1f1b39;
+  --popover: #ffffff;
+  --popover-foreground: #1f1b39;
+  --primary: #43348b;
+  --primary-foreground: #ffffff;
+  --secondary: #e8e5f5;
+  --secondary-foreground: #352a70;
+  --muted: #ecebf4;
+  --muted-foreground: #625e7c;
+  --accent: #e8e5f5;
+  --accent-foreground: #352a70;
+  --destructive: #b3261e;
+  --border: #dfdeea;
+  --input: #c9c7da;
+  --ring: #6a59bd;
+  --owed: #0a7553;
+  --owe: #b01f63;
+  --pending: #7d5200;
+  --pending-soft: #ffebbd;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.809 0.105 251.813);
-  --chart-2: oklch(0.623 0.214 259.815);
-  --chart-3: oklch(0.546 0.245 262.881);
-  --chart-4: oklch(0.488 0.243 264.376);
-  --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #15131f;
+  --foreground: #eceaf6;
+  --card: #1f1c2d;
+  --card-foreground: #eceaf6;
+  --popover: #28243a;
+  --popover-foreground: #eceaf6;
+  --primary: #b7aaf6;
+  --primary-foreground: #1c1638;
+  --secondary: #322d4b;
+  --secondary-foreground: #dcd6fa;
+  --muted: #29253a;
+  --muted-foreground: #a7a2c0;
+  --accent: #322d4b;
+  --accent-foreground: #dcd6fa;
+  --destructive: #ff8f85;
+  --border: #353049;
+  --input: #4a4463;
+  --ring: #9d8df0;
+  --owed: #55cfa3;
+  --owe: #f582b4;
+  --pending: #f4c868;
+  --pending-soft: #3b2f17;
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+  --color-owed: var(--owed);
+  --color-owe: var(--owe);
+  --color-pending: var(--pending);
+  --color-pending-soft: var(--pending-soft);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -126,5 +103,39 @@
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Amounts line up in lists and read as figures rather than text. */
+@utility money {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-stretch: 108%;
+}
+
+@utility animate-draw {
+  stroke-dasharray: 1;
+  animation: draw 450ms ease-out;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
