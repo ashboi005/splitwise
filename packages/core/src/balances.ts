@@ -97,7 +97,7 @@ export function simplifyDebts(net: Readonly<Record<string, number>>): Debt[] {
   // Walk back from "everyone", closing a circle each time the remaining people sum to zero.
   const debts: Debt[] = [];
   let circle: Record<string, number> = {};
-  for (let mask = size - 1; mask > 0; ) {
+  for (let mask = size - 1; mask > 0;) {
     const [id, value] = people[last[mask]!]!;
     circle[id] = value;
     mask ^= 1 << last[mask]!;

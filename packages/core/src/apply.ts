@@ -91,10 +91,11 @@ export function applyOp(group: Group | undefined, op: Op, actor: Actor): Group |
       if (member.removedAt) return next;
       const balance = netBalances(group.expenses)[member.id] ?? 0;
       if (balance !== 0) {
-        const who = member.id === me.id ? "You still" : `${member.name} still`;
-        const verb = member.id === me.id ? ["are owed", "owe"] : ["is owed", "owes"];
+        const isMe = member.id === me.id;
+        const still =
+          balance > 0 ? `${isMe ? "are" : "is"} still owed` : `still ${isMe ? "owe" : "owes"}`;
         throw new RuleError(
-          `${who} ${balance > 0 ? verb[0] : verb[1]} ${formatINR(balance)}. Settle up first.`,
+          `${isMe ? "You" : member.name} ${still} ${formatINR(balance)}. Settle up first.`,
         );
       }
       next.members = replace(group.members, { ...member, removedAt: op.at });
@@ -251,8 +252,7 @@ function assertMembers(group: Group, ids: string[], previous: Expense | undefine
 function assertNameIsFree(group: Group, name: string, exceptId?: string) {
   const wanted = name.toLowerCase();
   const taken = group.members.some(
-    (member) =>
-      member.id !== exceptId && !member.removedAt && member.name.toLowerCase() === wanted,
+    (member) => member.id !== exceptId && !member.removedAt && member.name.toLowerCase() === wanted,
   );
   if (taken) throw new RuleError(`There is already a ${name} in this group`);
 }
