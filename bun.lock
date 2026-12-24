@@ -81,6 +81,18 @@
       "name": "@splitwise/config",
       "version": "0.0.0",
     },
+    "packages/core": {
+      "name": "@splitwise/core",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@splitwise/config": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/db": {
       "name": "@splitwise/db",
       "dependencies": {
@@ -418,6 +430,8 @@
     "@splitwise/auth": ["@splitwise/auth@workspace:packages/auth"],
 
     "@splitwise/config": ["@splitwise/config@workspace:packages/config"],
+
+    "@splitwise/core": ["@splitwise/core@workspace:packages/core"],
 
     "@splitwise/db": ["@splitwise/db@workspace:packages/db"],
 
