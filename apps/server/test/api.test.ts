@@ -43,6 +43,7 @@ afterAll(async () => {
 
 class Person {
   cookie = "";
+  userId = "";
   constructor(readonly name: string) {}
 
   static async signUp(name: string) {
@@ -57,6 +58,7 @@ class Person {
     });
     expect(response.status).toBe(200);
     person.cookie = response.headers.get("set-cookie")!.split(";")[0]!;
+    person.userId = ((await response.json()) as { user: { id: string } }).user.id;
     return Object.assign(person, { email, username });
   }
 
@@ -71,7 +73,7 @@ class Person {
   }
 
   async sync(ops: unknown[] = [], known = {}) {
-    const response = await this.send("/sync", { ops, known });
+    const response = await this.send("/sync", { userId: this.userId, ops, known });
     expect(response.status).toBe(200);
     return (await response.json()) as SyncResponse;
   }
@@ -194,6 +196,12 @@ describe("sync", () => {
     if ("expense" in hijack && "expense" in expense) hijack.expense.id = expense.expense.id;
     expect((await mallory.asha.sync([hijack])).results[0]!.ok).toBe(false);
     expect((await asha.sync()).groups[0]!.expenses[0]!.amount).toBe(10000);
+  });
+
+  test("a queue is refused when a different account is signed in", async () => {
+    const [asha, ravi] = [await Person.signUp("Asha"), await Person.signUp("Ravi")];
+    const mixed = await ravi.send("/sync", { userId: asha.userId, ops: [], known: {} });
+    expect(mixed.status).toBe(401);
   });
 
   test("a deleted group disappears for everyone", async () => {

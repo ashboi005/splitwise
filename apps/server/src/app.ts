@@ -22,7 +22,8 @@ export function createApp({ db, auth, google }: { db: Database; auth: Auth; goog
   return new Elysia()
     .onError(({ code, error, status }) => {
       if (error instanceof RuleError) return status(422, { error: error.message });
-      if (code === "VALIDATION" || code === "PARSE") return status(400, { error: "Invalid request" });
+      if (code === "VALIDATION" || code === "PARSE")
+        return status(400, { error: "Invalid request" });
       if (code === "NOT_FOUND") return status(404, { error: "Not found" });
       console.error(error);
       return status(500, { error: "Something went wrong on the server" });
@@ -36,12 +37,21 @@ export function createApp({ db, auth, google }: { db: Database; auth: Auth; goog
     .group("/api", (app) =>
       app
         .use(signedIn)
-        .post("/sync", ({ body, actor }) => sync(db, actor, body), {
-          body: z.object({
-            ops: z.array(z.unknown()).max(100),
-            known: z.record(z.string(), z.int()),
-          }),
-        })
+        .post(
+          "/sync",
+          ({ body, actor, status }) => {
+            // Another account signed in on this device: never file the old queue under it.
+            if (body.userId !== actor.userId) return status(401, { error: "Please sign in again" });
+            return sync(db, actor, body);
+          },
+          {
+            body: z.object({
+              userId: z.string(),
+              ops: z.array(z.unknown()).max(100),
+              known: z.record(z.string(), z.int()),
+            }),
+          },
+        )
         .get("/invites/:code", ({ params, actor }) => previewInvite(db, actor, params.code))
         .post(
           "/invites/:code/join",

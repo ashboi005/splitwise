@@ -201,6 +201,8 @@ export type Group = {
 };
 
 export type SyncRequest = {
+  /** Who the client thinks is signed in. Refused if the session belongs to someone else. */
+  userId: string;
   /** Sent raw and validated one by one, so a single bad op cannot block the queue. */
   ops: unknown[];
   known: Record<string, number>;
