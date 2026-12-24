@@ -1,6 +1,26 @@
 name: splitwise
 
 services:
+  # Local Postgres for development: `bun run db:up`. The profile keeps it out of a plain
+  # `docker compose up`, which uses whatever DATABASE_URL is in apps/server/.env.
+  db:
+    image: postgres:17-alpine
+    profiles: ["db"]
+    environment:
+      POSTGRES_USER: splitwise
+      POSTGRES_PASSWORD: splitwise
+      POSTGRES_DB: splitwise
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U splitwise -d splitwise"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
   web:
     build:
       context: .
@@ -64,6 +84,9 @@ services:
       retries: 5
       start_period: 10s
     restart: unless-stopped
+
+volumes:
+  db_data:
 
 # BuildKit makes these available only while install/build commands run.
 secrets:

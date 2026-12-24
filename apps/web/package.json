@@ -10,12 +10,13 @@
     "env:generate": "varlock codegen"
   },
   "dependencies": {
+    "@splitwise/core": "workspace:*",
     "@splitwise/ui": "workspace:*",
     "@swc/helpers": "^0.5.24",
-    "@tanstack/react-form": "^1.33.6",
     "@varlock/nextjs-integration": "2.0.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",
+    "idb": "^8.0.3",
     "lucide-react": "catalog:",
     "next": "^16.5.2",
     "next-themes": "catalog:",
