@@ -1,0 +1,3 @@
+{
+  "extends": "@splitwise/config/tsconfig.base.json"
+}
