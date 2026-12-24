@@ -100,6 +100,9 @@ function readSplit(mode: SplitMode, people: Set<string>, texts: Texts, items: It
 function initialSplit(split: Split | null | undefined, everyone: string[]) {
   const texts = (values: Record<string, number>) =>
     Object.fromEntries(Object.entries(values).map(([id, value]) => [id, toRupeeInput(value)]));
+  /** Percents and shares read as plain numbers: 1.5, not 1.50. */
+  const plain = (values: Record<string, number>) =>
+    Object.fromEntries(Object.entries(values).map(([id, value]) => [id, String(value / 100)]));
   const state = {
     mode: split?.mode ?? ("equal" as SplitMode),
     people: new Set(everyone),
@@ -109,8 +112,8 @@ function initialSplit(split: Split | null | undefined, everyone: string[]) {
   if (!split) return state;
   if (split.mode === "equal") state.people = new Set(split.members);
   if (split.mode === "exact") state.texts.exact = texts(split.amounts);
-  if (split.mode === "percent") state.texts.percent = texts(split.percents);
-  if (split.mode === "shares") state.texts.shares = texts(split.shares);
+  if (split.mode === "percent") state.texts.percent = plain(split.percents);
+  if (split.mode === "shares") state.texts.shares = plain(split.shares);
   if (split.mode === "adjust") {
     state.people = new Set(split.members);
     state.texts.adjust = texts(split.extras);

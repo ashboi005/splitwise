@@ -92,7 +92,10 @@ export async function start() {
   if (saved) await open(JSON.parse(saved) as User);
   await checkSession();
 
-  window.addEventListener("online", () => void sync());
+  window.addEventListener(
+    "online",
+    () => void (state.status === "ready" ? sync() : checkSession()),
+  );
   window.addEventListener("offline", () => set({ offline: true }));
   window.addEventListener("focus", () => void sync());
   document.addEventListener("visibilitychange", () => {
@@ -117,7 +120,7 @@ export async function checkSession() {
     set({ offline: true, status: state.user ? "ready" : "signed-out" });
   } else {
     // Keep the local data: signing back in as the same person picks up any unsent changes.
-    set({ status: "signed-out" });
+    set({ status: "signed-out", offline: false });
   }
 }
 
